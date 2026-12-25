@@ -34,8 +34,8 @@ def ask(system, text):
 
 def send_telegram(text):
     requests.post(
-        f"https://api.telegram.org/bot{os.environ['9265869361:AAHqbOziaG1iXim08C1884hIF3K3bU7i-XI']}/sendMessage",
-        data={"chat_id": os.environ["8973810444"], "text": text[:4000]},
+        f"https://api.telegram.org/bot{os.environ['BOT_TOKEN']}/sendMessage",
+        data={"chat_id": os.environ["ADMIN_ID"], "text": text[:4000]},
         timeout=30,
     )
 
