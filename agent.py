@@ -1,4 +1,7 @@
 import os
+import json
+from datetime import datetime
+
 import feedparser
 import requests
 from google import genai
@@ -39,6 +42,18 @@ def send_telegram(text):
         timeout=30,
     )
 
+def save_status(result, bot_text):
+    with open("status.json", "w", encoding="utf-8") as f:
+        json.dump({
+            "updated": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "result": result,
+            "agents": {
+                "Bot": {"status": "idle", "text": bot_text},
+                "Kuzatuvchi": {"status": "idle", "text": "Yangilik topdi"},
+                "Baholovchi": {"status": "idle", "text": "Baholadi"},
+            },
+        }, f, ensure_ascii=False, indent=2)
+
 FEEDS = [
     "https://www.theverge.com/rss/index.xml",
     "https://techcrunch.com/feed/",
@@ -51,6 +66,7 @@ for url in FEEDS:
         titles.append(f"- {e.title} ({e.link})")
 
 if not titles:
+    save_status("Yangiliklar topilmadi.", "Xato: RSS bo'sh")
     raise SystemExit("Yangiliklar topilmadi. RSS manzillarni tekshiring.")
 
 ideas = ask(SCOUT, "\n".join(titles))
@@ -59,3 +75,4 @@ final = ask(JUDGE, f"Bot maqsadlari:\n{BOT_GOALS}\n\nG'oyalar:\n{ideas}")
 message = "=== Kuzatuvchi g'oyalari ===\n" + ideas + "\n\n=== Baholovchi tavsiyasi ===\n" + final
 print(message)
 send_telegram(message)
+save_status(final, "Xabar yuborildi")
