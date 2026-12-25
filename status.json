@@ -1,0 +1,18 @@
+{
+  "updated": "2026-12-25 11:22",
+  "result": "Boshlovchi sifatida, taqdim etilgan g'oyalarni botingizning belgilangan mezonlari va cheklovlariga ko'ra tahlil qildim. \n\nQuyida **mos keladigan va rad etilgan** g'oyalar hamda ularning sabablari keltirilgan:\n\n---\n\n### ✅ QOBUL QILINGAN G'OYA\n\n#### **4. Harakatga yo'naltirilgan buyruqlar tizimi (Action Bot)**\n* **Hukm:** **MOS**\n* **Sababi:**\n  1. **Qulay va bepul/arzon:** Ochiq manbali (open-source) kutubxonalar hamda oddiy API Webhook'lar orqali amalga oshiriladi, bu esa ortiqcha xarajat talab qilmaydi.\n  2. **Render talablariga mos:** Yengil skriptlar va API so'rovlari Render bepul/arzon serverlarida tez va muammosiz ishlaydi.\n  3. **Ko'p tillilik:** Uzbek, rus va ingliz tillarida ma'lumotlarni qabul qilish va fayl (PDF/Excel) ko'rinishida generatsiya qilish oson.\n  4. **Foydali funksionallik:** Foydalanuvchiga tayyor hujjatlar va tahliliy fayllar yaratib berish botning umumiy maqsadlariga mos keladi.\n\n---\n\n### ❌ RAD ETILGAN G'OYALAR\n\n#### **1. Rejalashtiruvchi va topshiriqlar assistenti (Things + ChatGPT/Claude)**\n* **Hukm:** **RAD ETILDI**\n* **Sababi:** \n  * Botning ustuvor yo'nalishlari **video, rasm, slayd yoki sayt yaratish** kabi vizual/ijodiy funksiyalardir. Oddiy text-based kunlik rejalashtiruvchi bu ustuvorlikka kirmaydi va bozorda juda ko'p uchraydi.\n  * U yangi AI model yoki API taqdimotiga emas, uchunchi tomon ilovasi (\"Things\") integratsiyasiga tayanadi.\n\n#### **2. Avtonom agent rejimida ishlovchi assistent (Anthropic AI Agents)**\n* **Hukm:** **RAD ETILDI**\n* **Sababi:** \n  * **Qimmat va og'ir:** Ko'p bosqichli (Multi-Step) avtonom agentlar juda ko'p token sarflaydi va uzoq vaqt ishlaydi. \n  * bu mezon bo'yicha **\"og'ir va qimmat modellar rad etilsin\"** hamda **\"Render'da ishlatish mumkin bo'lishi kerak\"** degan qoidalarga zid (Render'dagi bepul/arzon resurslar bunday uzoq so'rovlarda timeout beradi va token xarajati yuqori bo'ladi).\n\n#### **3. Interaktiv va ijodiy rejim (OpenAI EIM-1 modeli)**\n* **Hukm:** **RAD ETILDI**\n* **Sababi:** \n  * **Litsenziya va narx noaniq:** Modeldan foydalanish hali rasman ochiq API ga ega emas (sinov bosqichida). \n  * Botingiz qoidalarida **\"To'lov talab qiladigan yoki litsenziyasi noaniq modellar rad etilsin\"** deb aniq ko'rsatilgan.\n\n---\n\n### **Xulosa:**\nHozircha botingiz mezonlariga to'liq javob beradigan va Render platformasida arzon/bepul ishlay oladigan yagona g'oya bu — **4-g'oya (Action Bot / Tashqi API va fayl generatsiyasi)**.",
+  "agents": {
+    "Bot": {
+      "status": "idle",
+      "text": "Xabar yuborildi"
+    },
+    "Kuzatuvchi": {
+      "status": "idle",
+      "text": "Yangilik topdi"
+    },
+    "Baholovchi": {
+      "status": "idle",
+      "text": "Baholadi"
+    }
+  }
+}
