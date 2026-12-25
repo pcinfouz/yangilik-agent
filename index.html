@@ -475,6 +475,8 @@
         }
       ];
 
+      agents.splice(3);
+      document.getElementById('agentCountLabel').textContent = 'Active Agents: ' + agents.length;
       // Seed initial activity logs
       agents.forEach((a) => addLog(a.name, a.task, a.bodyColor));
 
@@ -1125,6 +1127,7 @@
         const isWalking = agent.path.length > 0;
         const bob = isWalking ? Math.abs(Math.sin(agent.bobPhase)) * 6 : Math.sin(simTime * 2.4 + agent.bobPhase) * 2;
         const isSelected = agent.id === selectedAgentId;
+        const seated = !isWalking && agent.status === 'Ishlamoqda';
 
         ctx.save();
         ctx.translate(agent.x, agent.y);
@@ -1149,11 +1152,13 @@
 
         // Legs (simple swaying feet when walking)
         const legSwing = isWalking ? Math.sin(agent.bobPhase) * 4 : 0;
-        ctx.fillStyle = '#334155';
-        roundRect(-9, -4 + legSwing, 7, 9, 3);
-        ctx.fill();
-        roundRect(2, -4 - legSwing, 7, 9, 3);
-        ctx.fill();
+        if (!seated) {
+          ctx.fillStyle = '#334155';
+          roundRect(-9, -4 + legSwing, 7, 9, 3);
+          ctx.fill();
+          roundRect(2, -4 - legSwing, 7, 9, 3);
+          ctx.fill();
+        }
 
         // Torso
         ctx.fillStyle = agent.bodyColor;
@@ -1266,6 +1271,7 @@
       function updateAgents(dt) {
         const moveSpeed = 105 * speeds[speedIndex];
         agents.forEach((agent) => {
+          if (agent.external && agent.path.length === 0) return;
           if (agent.path.length > 0) {
             const nextKey = agent.path[0];
             const target = nodes[nextKey];
@@ -1336,6 +1342,33 @@
         render();
         requestAnimationFrame(gameLoop);
       }
+
+      // Haqiqiy holat: GitHub'dagi status.json dan
+      let lastUpdated = '';
+      async function pollStatus() {
+        try {
+          const r = await fetch('status.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) return;
+          const d = await r.json();
+          agents.forEach((a) => {
+            const s = (d.agents || {})[a.name];
+            if (!s) return;
+            a.external = true;
+            const busy = s.status === 'busy';
+            const node = busy ? a.homeNode : 'pantry';
+            const status = busy ? 'Ishlamoqda' : 'Dam olmoqda';
+            if (a.targetNode !== node || a.status !== status || a.task !== (s.text || status)) {
+              sendAgentTo(a, node, status, s.text || status, busy ? '💻' : '☕', 1e9);
+            }
+          });
+          if (d.updated && d.updated !== lastUpdated) {
+            lastUpdated = d.updated;
+            addLog('Natija', (d.result || '').slice(0, 400), '#38bdf8');
+          }
+        } catch (e) { /* status.json hali yo'q */ }
+      }
+      pollStatus();
+      setInterval(pollStatus, 60000);
 
       window.onload = function () {
         resizeCanvas();
