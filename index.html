@@ -1,116 +1,1347 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yasaydi Virtual Ofis</title>
-<style>
-  body{margin:0;background:#161a24;color:#e8e8e8;font-family:monospace}
-  h1{font-size:18px;text-align:center;margin:14px 0}
-
-  .office{position:relative;width:min(760px,95vw);height:340px;margin:0 auto;background:#2a3142;border:4px solid #0c0f17;overflow:hidden;image-rendering:pixelated}
-  .floor{position:absolute;left:0;right:0;bottom:0;height:120px;background:repeating-conic-gradient(#3a4150 0 25%,#2f3645 0 50%) 0 0/40px 40px}
-  .room{position:absolute;top:10px;height:200px;background:#334060;border:3px solid #56627f}
-  .wall{position:absolute;left:0;right:0;top:0;height:10px;background:#1b2130}
-
-  .desk{position:absolute;width:90px;height:28px;background:#a06b3a;border:3px solid #5b3a1d;box-sizing:border-box}
-  .pc{position:absolute;width:20px;height:16px;background:#c9d4e6;border:2px solid #556;top:-16px;left:34px}
-  .chair{position:absolute;width:18px;height:18px;background:#4a5a7a;border:2px solid #2d3850;top:36px;left:36px}
-
-  .agent{position:absolute;width:90px;text-align:center;transition:left 1s,top 1s}
-  .head{width:16px;height:16px;margin:0 auto;background:#f2c79b;border:2px solid #7a4e2d;border-radius:3px}
-  .torso{width:22px;height:20px;margin:2px auto 0;background:#e6a23c;border:2px solid #8a5a18;border-radius:3px}
-  .bob .torso,.bob .head{animation:bob .6s infinite alternate}
-  .idle .torso{opacity:.55}
-  .err .torso{background:#e74c3c;border-color:#7a1f18}
-  @keyframes bob{to{transform:translateY(-3px)}}
-
-  .tag{display:inline-block;margin-top:4px;font-size:10px;background:#000d;padding:2px 5px;border-radius:3px;white-space:nowrap;color:#ddd}
-  .busy .st{color:#7ee07e}
-  .err .st{color:#ff8a80}
-  .st{font-size:9px}
-
-  .panel{width:min(760px,95vw);margin:16px auto;background:#1e2331;border:2px solid #0c0f17;padding:12px;box-sizing:border-box}
-  .panel h2{font-size:15px;margin:0 0 8px}
-  .news{font-size:13px;line-height:1.5;white-space:pre-wrap}
-  .meta{font-size:11px;color:#9aa;margin-top:8px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YASAYDI VIRTUAL OFIS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.6); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.8); }
+  </style>
 </head>
-<body>
-<h1>Yasaydi Virtual Ofis</h1>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 select-none">
 
-<div class="office" id="office">
-  <div class="wall"></div>
-  <div class="room" style="left:10px;width:230px"></div>
-  <div class="room" style="left:260px;width:230px"></div>
-  <div class="room" style="left:510px;width:240px"></div>
-  <div class="floor"></div>
+  <!-- Top UI Header Bar -->
+  <header class="w-full glass-panel sticky top-0 z-30 border-b border-slate-700/60 px-3 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/40">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9.75V20.25h13.5V9.75M9.75 20.25v-6h4.5v6"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-wider text-white leading-tight">
+            YASAYDI VIRTUAL OFIS
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">2.5D Interaktiv AI Agentlar Simulyatori</p>
+        </div>
+      </div>
 
-  <div class="desk" style="left:40px;top:90px"><div class="pc"></div></div>
-  <div class="desk" style="left:300px;top:90px"><div class="pc"></div></div>
-  <div class="desk" style="left:550px;top:90px"><div class="pc"></div></div>
-  <div class="chair" style="left:58px;top:126px"></div>
-  <div class="chair" style="left:318px;top:126px"></div>
-  <div class="chair" style="left:568px;top:126px"></div>
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Active Agents Counter -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-medium">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="agentCountLabel">Active Agents: 5</span>
+        </div>
 
-  <div class="agent idle" id="a-Bot" style="left:44px;top:34px">
-    <div class="head"></div><div class="torso"></div>
-    <div class="tag">Bot<br><span class="st">Idle</span></div>
-  </div>
-  <div class="agent idle" id="a-Kuzatuvchi" style="left:304px;top:34px">
-    <div class="head"></div><div class="torso"></div>
-    <div class="tag">Kuzatuvchi<br><span class="st">Idle</span></div>
-  </div>
-  <div class="agent idle" id="a-Baholovchi" style="left:554px;top:34px">
-    <div class="head"></div><div class="torso"></div>
-    <div class="tag">Baholovchi<br><span class="st">Idle</span></div>
-  </div>
-</div>
+        <!-- Play / Pause Button -->
+        <button id="playPauseBtn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-xs sm:text-sm font-semibold text-white shadow-md shadow-emerald-900/30">
+          <svg id="playPauseIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+          </svg>
+          <span id="playPauseText">To'xtatish</span>
+        </button>
 
-<div class="panel">
-  <h2>So'nggi natija</h2>
-  <div class="news" id="news">Ma'lumot yuklanmoqda...</div>
-  <div class="meta" id="meta"></div>
-</div>
+        <!-- Speed Toggle -->
+        <button id="speedBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition border border-slate-600 text-xs sm:text-sm font-bold text-sky-300 shadow-sm">
+          1x
+        </button>
 
-<script>
-  const NAMES = ["Bot", "Kuzatuvchi", "Baholovchi"];
+        <!-- Activity Log Toggle -->
+        <button id="logToggleBtn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition text-xs sm:text-sm font-semibold text-white shadow-md shadow-indigo-900/30">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>So'nggi natija</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-  function setAgent(name, state, text) {
-    const el = document.getElementById("a-" + name);
-    if (!el) return;
-    el.className = "agent " + state;
-    el.querySelector(".st").textContent = text;
-  }
+  <!-- Main Interactive Stage -->
+  <main class="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-5 flex flex-col lg:flex-row gap-4 items-stretch justify-center relative">
+    <!-- Canvas Container -->
+    <div id="canvasWrapper" class="relative flex-1 w-full bg-slate-900/90 rounded-2xl border border-slate-700/80 shadow-2xl overflow-hidden flex items-center justify-center min-h-[340px] sm:min-h-[480px] lg:min-h-[600px]">
+      <canvas id="officeCanvas"></canvas>
 
-  function render(data) {
-    if (!data) {
-      NAMES.forEach(n => setAgent(n, "idle", "Ma'lumot yo'q"));
-      document.getElementById("news").textContent = "status.json topilmadi.";
-      return;
-    }
-    const agents = data.agents || {};
-    NAMES.forEach(n => {
-      const a = agents[n] || { status: "idle", text: "Idle" };
-      setAgent(n, a.status || "idle", a.text || "Idle");
-    });
-    document.getElementById("news").textContent = data.result || "Natija yo'q.";
-    document.getElementById("meta").textContent =
-      "Oxirgi yangilanish: " + (data.updated || "noma'lum");
-  }
+      <!-- Subtle Hint Badge -->
+      <div class="pointer-events-none absolute bottom-3 left-3 px-3 py-1 rounded-full bg-slate-900/75 border border-slate-700/70 text-[11px] text-slate-300 backdrop-blur-sm">
+        Agent ustiga bosib boshqaring
+      </div>
 
-  async function load() {
-    try {
-      const r = await fetch("status.json?t=" + Date.now(), { cache: "no-store" });
-      if (!r.ok) throw new Error(r.status);
-      render(await r.json());
-    } catch (e) {
-      render(null);
-    }
-  }
+      <!-- Selected Agent Popup Card -->
+      <div id="agentCard" class="hidden absolute top-3 left-3 sm:top-4 sm:left-4 w-64 sm:w-72 glass-panel rounded-2xl p-4 shadow-2xl border border-slate-600/80 z-20 transition-all">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <div id="cardAvatar" class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold shadow-inner border border-white/20"></div>
+            <div>
+              <h3 id="cardName" class="text-sm font-bold text-white"></h3>
+              <span id="cardStatusBadge" class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"></span>
+            </div>
+          </div>
+          <button id="closeCardBtn" class="p-1 rounded-lg hover:bg-slate-700/80 text-slate-400 hover:text-white transition" aria-label="Yopish">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
 
-  load();
-  setInterval(load, 60000);
-</script>
+        <div class="bg-slate-800/80 rounded-xl p-2.5 mb-3 border border-slate-700/60">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-0.5">Joriy vazifa</p>
+          <p id="cardTask" class="text-xs text-slate-100 leading-relaxed"></p>
+        </div>
+
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-2">Yo'naltirish:</p>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="sendMeetingBtn" class="py-1.5 px-2 rounded-lg bg-amber-600/90 hover:bg-amber-500 active:scale-95 text-[11px] font-semibold text-white transition">
+            Yig'ilish
+          </button>
+          <button id="sendDeskBtn" class="py-1.5 px-2 rounded-lg bg-sky-600/90 hover:bg-sky-500 active:scale-95 text-[11px] font-semibold text-white transition">
+            Ish stoli
+          </button>
+          <button id="sendLoungeBtn" class="py-1.5 px-2 rounded-lg bg-rose-600/90 hover:bg-rose-500 active:scale-95 text-[11px] font-semibold text-white transition">
+            Dam olish
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Activity Log Drawer ("So'nggi natija") -->
+    <aside id="activityDrawer" class="hidden w-full lg:w-80 glass-panel rounded-2xl border border-slate-700/80 shadow-2xl flex flex-col max-h-[420px] lg:max-h-[600px] overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-700/70 flex items-center justify-between bg-slate-800/60">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+          <h2 class="text-sm font-bold text-white">So'nggi natija</h2>
+        </div>
+        <button id="closeLogBtn" class="p-1 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-white transition" aria-label="Yopish">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="logList" class="p-3 overflow-y-auto space-y-2.5 flex-1"></div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * YASAYDI VIRTUAL OFIS
+     * Single-file procedural 2.5D animated isometric/top-down virtual office simulation.
+     * Logical coordinate system: 1200 x 720
+     */
+    (function () {
+      const WORLD_W = 1200;
+      const WORLD_H = 720;
+
+      const canvas = document.getElementById('officeCanvas');
+      const ctx = canvas.getContext('2d');
+      const wrapper = document.getElementById('canvasWrapper');
+
+      // UI Elements
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playPauseIcon = document.getElementById('playPauseIcon');
+      const playPauseText = document.getElementById('playPauseText');
+      const speedBtn = document.getElementById('speedBtn');
+      const logToggleBtn = document.getElementById('logToggleBtn');
+      const closeLogBtn = document.getElementById('closeLogBtn');
+      const activityDrawer = document.getElementById('activityDrawer');
+      const logList = document.getElementById('logList');
+
+      // Agent Card Elements
+      const agentCard = document.getElementById('agentCard');
+      const closeCardBtn = document.getElementById('closeCardBtn');
+      const cardAvatar = document.getElementById('cardAvatar');
+      const cardName = document.getElementById('cardName');
+      const cardStatusBadge = document.getElementById('cardStatusBadge');
+      const cardTask = document.getElementById('cardTask');
+      const sendMeetingBtn = document.getElementById('sendMeetingBtn');
+      const sendDeskBtn = document.getElementById('sendDeskBtn');
+      const sendLoungeBtn = document.getElementById('sendLoungeBtn');
+
+      // Simulation State
+      let isPaused = false;
+      const speeds = [1, 2, 3];
+      let speedIndex = 0;
+      let simTime = 0;
+      let dashOffset = 0;
+      let selectedAgentId = null;
+      let lastTimestamp = 0;
+      const logs = [];
+
+      // Transform cache for pointer hit-testing
+      let viewScale = 1;
+      let viewOffsetX = 0;
+      let viewOffsetY = 0;
+
+      // Waypoint Graph (Nodes + Undirected Edges)
+      const nodes = {
+        // Central Walkway spine
+        walkTop: { x: 675, y: 120 },
+        walkUpper: { x: 675, y: 270 },
+        walkMid: { x: 675, y: 360 },
+        walkLower: { x: 675, y: 490 },
+        walkBottom: { x: 675, y: 630 },
+
+        // Upper Bay Desks (behind desk chairs)
+        upperDesk1: { x: 160, y: 205, label: 'Yuqori stol 1' },
+        upperDesk2: { x: 340, y: 205, label: 'Yuqori stol 2' },
+        upperDesk3: { x: 520, y: 205, label: 'Yuqori stol 3' },
+        upperAisle1: { x: 160, y: 270 },
+        upperAisle2: { x: 340, y: 270 },
+        upperAisle3: { x: 520, y: 270 },
+
+        // Lower Bay Desks
+        lowerDesk1: { x: 160, y: 425, label: 'Pastki stol 1' },
+        lowerDesk2: { x: 340, y: 425, label: 'Pastki stol 2' },
+        lowerDesk3: { x: 520, y: 425, label: 'Pastki stol 3' },
+        lowerAisle1: { x: 160, y: 490 },
+        lowerAisle2: { x: 340, y: 490 },
+        lowerAisle3: { x: 520, y: 490 },
+
+        // Bottom Left Cozy Couch
+        leftLoungeDoor: { x: 340, y: 630 },
+        leftCouch: { x: 250, y: 605, label: 'Yashil divan' },
+
+        // Meeting Room (Upper Right)
+        meetingDoor: { x: 760, y: 270 },
+        meetingCenter: { x: 930, y: 270, label: "Yig'ilish xonasi" },
+        meetingBoard: { x: 930, y: 120, label: 'Taqdimot doskasi' },
+        meetingSeatLeft: { x: 825, y: 225, label: "Yig'ilish o'rindig'i" },
+        meetingSeatRight: { x: 1035, y: 225, label: "Yig'ilish o'rindig'i" },
+
+        // Breakout / Lounge & Pantry (Lower Right)
+        loungeDoor: { x: 760, y: 490 },
+        loungeCenter: { x: 895, y: 515, label: 'Dam olish zonasi' },
+        orangeCouchTop: { x: 895, y: 465, label: 'Olovrang divan' },
+        orangeCouchLeft: { x: 810, y: 540, label: 'Olovrang divan' },
+        pantry: { x: 1090, y: 465, label: 'Kofe burchagi' },
+        waterCooler: { x: 1015, y: 420, label: 'Suv kuleri' }
+      };
+
+      const edges = [
+        ['walkTop', 'walkUpper'],
+        ['walkUpper', 'walkMid'],
+        ['walkMid', 'walkLower'],
+        ['walkLower', 'walkBottom'],
+
+        // Upper bay connections
+        ['walkUpper', 'upperAisle3'],
+        ['upperAisle3', 'upperAisle2'],
+        ['upperAisle2', 'upperAisle1'],
+        ['upperAisle1', 'upperDesk1'],
+        ['upperAisle2', 'upperDesk2'],
+        ['upperAisle3', 'upperDesk3'],
+
+        // Lower bay connections
+        ['walkLower', 'lowerAisle3'],
+        ['lowerAisle3', 'lowerAisle2'],
+        ['lowerAisle2', 'lowerAisle1'],
+        ['lowerAisle1', 'lowerDesk1'],
+        ['lowerAisle2', 'lowerDesk2'],
+        ['lowerAisle3', 'lowerDesk3'],
+
+        // Bottom left couch
+        ['walkBottom', 'leftLoungeDoor'],
+        ['leftLoungeDoor', 'leftCouch'],
+        ['lowerAisle2', 'leftLoungeDoor'],
+
+        // Meeting room
+        ['walkUpper', 'meetingDoor'],
+        ['meetingDoor', 'meetingCenter'],
+        ['meetingCenter', 'meetingSeatLeft'],
+        ['meetingCenter', 'meetingSeatRight'],
+        ['meetingSeatLeft', 'meetingBoard'],
+        ['meetingSeatRight', 'meetingBoard'],
+
+        // Lounge & pantry
+        ['walkLower', 'loungeDoor'],
+        ['loungeDoor', 'loungeCenter'],
+        ['loungeCenter', 'orangeCouchTop'],
+        ['loungeCenter', 'orangeCouchLeft'],
+        ['loungeCenter', 'pantry'],
+        ['orangeCouchTop', 'waterCooler'],
+        ['waterCooler', 'pantry']
+      ];
+
+      // Build adjacency list
+      const adjacency = {};
+      Object.keys(nodes).forEach((k) => (adjacency[k] = []));
+      edges.forEach(([a, b]) => {
+        adjacency[a].push(b);
+        adjacency[b].push(a);
+      });
+
+      // BFS Pathfinding between waypoint nodes
+      function findPath(startKey, endKey) {
+        if (startKey === endKey) return [startKey];
+        const queue = [[startKey]];
+        const visited = new Set([startKey]);
+        while (queue.length > 0) {
+          const path = queue.shift();
+          const last = path[path.length - 1];
+          for (const next of adjacency[last] || []) {
+            if (next === endKey) return [...path, next];
+            if (!visited.has(next)) {
+              visited.add(next);
+              queue.push([...path, next]);
+            }
+          }
+        }
+        return [startKey];
+      }
+
+      // Utility to push an activity log entry
+      function addLog(agentName, text, color) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        logs.unshift({ agentName, text, color, timeStr });
+        if (logs.length > 30) logs.pop();
+        renderLogs();
+      }
+
+      function renderLogs() {
+        logList.innerHTML = logs
+          .map(
+            (item) => `
+          <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60 flex items-start gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0" style="background:${item.color}"></span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white truncate">${item.agentName}</span>
+                <span class="text-[10px] text-slate-400 shrink-0">${item.timeStr}</span>
+              </div>
+              <p class="text-[11px] text-slate-300 leading-snug mt-0.5">${item.text}</p>
+            </div>
+          </div>`
+          )
+          .join('');
+      }
+
+      // Define the 5 AI Robot Agents
+      const agents = [
+        {
+          id: 'kuzatuvchi',
+          name: 'Kuzatuvchi',
+          hat: 'explorer',
+          bodyColor: '#3b82f6',
+          accentColor: '#92400e',
+          homeNode: 'upperDesk1',
+          currentNode: 'upperDesk1',
+          x: nodes.upperDesk1.x,
+          y: nodes.upperDesk1.y,
+          path: [],
+          targetNode: null,
+          status: 'Ishlamoqda',
+          task: 'Tizim loglarini va agentlar holatini kuzatmoqda.',
+          icon: '🔍',
+          waitTimer: 2.5,
+          facing: 1,
+          bobPhase: 0,
+          routine: [
+            { node: 'upperDesk1', status: 'Ishlamoqda', task: 'Kuzatuv panelida ma\'lumotlarni tahlil qilmoqda.', icon: '🔍', dur: 5 },
+            { node: 'meetingSeatLeft', status: "Yig'ilishda", task: "Haftalik monitoring hisobotini bo'lishmoqda.", icon: '📊', dur: 4.5 },
+            { node: 'walkTop', status: 'Yurmoqda', task: 'Yo\'lak bo\'ylab ofis holatini tekshirmoqda.', icon: '👀', dur: 2 }
+          ],
+          routineIdx: 0
+        },
+        {
+          id: 'bot',
+          name: 'Bot',
+          hat: 'wizard',
+          bodyColor: '#8b5cf6',
+          accentColor: '#2563eb',
+          homeNode: 'upperDesk2',
+          currentNode: 'upperDesk2',
+          x: nodes.upperDesk2.x,
+          y: nodes.upperDesk2.y,
+          path: [],
+          targetNode: null,
+          status: 'Ishlamoqda',
+          task: 'Yangi algoritm va avtomatlashtirish skriptlarini yozmoqda.',
+          icon: '💻',
+          waitTimer: 3.5,
+          facing: 1,
+          bobPhase: 1.2,
+          routine: [
+            { node: 'upperDesk2', status: 'Ishlamoqda', task: 'Yangi AI model kodini optimallashtirmoqda.', icon: '✨', dur: 5.5 },
+            { node: 'lowerDesk2', status: 'Ishlamoqda', task: 'Pastki stolda sinov testlarini ishga tushirmoqda.', icon: '🧪', dur: 4 },
+            { node: 'pantry', status: 'Dam olmoqda', task: 'Kofe burchagida energiya yig\'moqda.', icon: '☕', dur: 3.5 }
+          ],
+          routineIdx: 0
+        },
+        {
+          id: 'baholovchi',
+          name: 'Baholovchi',
+          hat: 'chef',
+          bodyColor: '#f97316',
+          accentColor: '#f8fafc',
+          homeNode: 'upperDesk3',
+          currentNode: 'upperDesk3',
+          x: nodes.upperDesk3.x,
+          y: nodes.upperDesk3.y,
+          path: [],
+          targetNode: null,
+          status: 'Ishlamoqda',
+          task: 'Agentlar tayyorlagan natijalar sifatini baholamoqda.',
+          icon: '📋',
+          waitTimer: 4.0,
+          facing: -1,
+          bobPhase: 2.1,
+          routine: [
+            { node: 'upperDesk3', status: 'Ishlamoqda', task: 'Sifat mezonlari bo\'yicha tekshiruv o\'tkazmoqda.', icon: '✅', dur: 5 },
+            { node: 'meetingSeatRight', status: "Yig'ilishda", task: 'Baholash natijalarini muhokama qilmoqda.', icon: '🗣️', dur: 4.5 },
+            { node: 'orangeCouchTop', status: 'Dam olmoqda', task: 'Olovrang divanda qisqa tanaffus qilmoqda.', icon: '😌', dur: 4 }
+          ],
+          routineIdx: 0
+        },
+        {
+          id: 'tadqiqotchi',
+          name: 'Tadqiqotchi',
+          hat: 'cap',
+          bodyColor: '#10b981',
+          accentColor: '#059669',
+          homeNode: 'lowerDesk1',
+          currentNode: 'walkMid',
+          x: nodes.walkMid.x,
+          y: nodes.walkMid.y,
+          path: [],
+          targetNode: null,
+          status: 'Yurmoqda',
+          task: 'Yangi g\'oyalar va foydalanuvchi so\'rovlarini o\'rganmoqda.',
+          icon: '🧭',
+          waitTimer: 1.0,
+          facing: 1,
+          bobPhase: 3.4,
+          routine: [
+            { node: 'walkMid', status: 'Yurmoqda', task: 'Yo\'lak bo\'ylab bo\'limlar orasida ma\'lumot yig\'moqda.', icon: '🧭', dur: 2 },
+            { node: 'lowerDesk1', status: 'Ishlamoqda', task: 'Ma\'lumotlar bazasidan kerakli manbalarni qidirmoqda.', icon: '📚', dur: 4.5 },
+            { node: 'orangeCouchLeft', status: 'Dam olmoqda', task: 'Olovrang divanda maqola o\'qib dam olmoqda.', icon: '📖', dur: 4.5 }
+          ],
+          routineIdx: 0
+        },
+        {
+          id: 'arxitektor',
+          name: 'Arxitektor',
+          hat: 'hardhat',
+          bodyColor: '#eab308',
+          accentColor: '#ca8a04',
+          homeNode: 'lowerDesk3',
+          currentNode: 'meetingBoard',
+          x: nodes.meetingBoard.x,
+          y: nodes.meetingBoard.y,
+          path: [],
+          targetNode: null,
+          status: "Yig'ilishda",
+          task: 'Taqdimot doskasida tizim arxitekturasini tushuntirmoqda.',
+          icon: '📐',
+          waitTimer: 4.5,
+          facing: -1,
+          bobPhase: 4.2,
+          routine: [
+            { node: 'meetingBoard', status: "Yig'ilishda", task: 'Doskada diagramma va rejalarni chizmoqda.', icon: '📐', dur: 5.5 },
+            { node: 'lowerDesk3', status: 'Ishlamoqda', task: 'Pastki stolda loyiha tuzilmasini yaratmoqda.', icon: '🏗️', dur: 5 },
+            { node: 'waterCooler', status: 'Dam olmoqda', task: 'Suv kuleri oldida qisqa dam olmoqda.', icon: '💧', dur: 3 }
+          ],
+          routineIdx: 0
+        }
+      ];
+
+      // Seed initial activity logs
+      agents.forEach((a) => addLog(a.name, a.task, a.bodyColor));
+
+      // Direct an agent to a specific node
+      function sendAgentTo(agent, nodeKey, status, task, icon, customWait = 5) {
+        const path = findPath(agent.currentNode, nodeKey);
+        agent.targetNode = nodeKey;
+        if (path.length > 1) {
+          agent.path = path.slice(1);
+          agent.status = 'Yurmoqda';
+          agent.task = `${nodes[nodeKey].label || 'Manzil'} tomon harakatlanmoqda.`;
+          agent.icon = '🚶';
+          agent.pendingArrival = { status, task, icon, dur: customWait };
+          addLog(agent.name, `${nodes[nodeKey].label || 'Yangi joy'} tomon yo'l oldi.`, agent.bodyColor);
+        } else {
+          agent.status = status;
+          agent.task = task;
+          agent.icon = icon;
+          agent.waitTimer = customWait;
+          addLog(agent.name, task, agent.bodyColor);
+        }
+        if (selectedAgentId === agent.id) updateAgentCard(agent);
+      }
+
+      // Update popup card UI
+      function updateAgentCard(agent) {
+        if (!agent) {
+          agentCard.classList.add('hidden');
+          return;
+        }
+        cardAvatar.style.background = agent.bodyColor;
+        cardAvatar.textContent = agent.icon;
+        cardName.textContent = agent.name;
+        cardStatusBadge.textContent = agent.status;
+        cardTask.textContent = agent.task;
+
+        // Style status badge
+        const badgeStyles = {
+          Ishlamoqda: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+          Yurmoqda: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+          'Dam olmoqda': 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+          "Yig'ilishda": 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+        };
+        cardStatusBadge.className = `inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeStyles[agent.status] || badgeStyles.Ishlamoqda}`;
+        agentCard.classList.remove('hidden');
+      }
+
+      // UI Button Event Listeners
+      playPauseBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        if (isPaused) {
+          playPauseText.textContent = 'Davom etish';
+          playPauseBtn.classList.replace('bg-emerald-600', 'bg-amber-600');
+          playPauseBtn.classList.replace('hover:bg-emerald-500', 'hover:bg-amber-500');
+          playPauseIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        } else {
+          playPauseText.textContent = "To'xtatish";
+          playPauseBtn.classList.replace('bg-amber-600', 'bg-emerald-600');
+          playPauseBtn.classList.replace('hover:bg-amber-500', 'hover:bg-emerald-500');
+          playPauseIcon.innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+        }
+      });
+
+      speedBtn.addEventListener('click', () => {
+        speedIndex = (speedIndex + 1) % speeds.length;
+        speedBtn.textContent = `${speeds[speedIndex]}x`;
+      });
+
+      logToggleBtn.addEventListener('click', () => {
+        activityDrawer.classList.toggle('hidden');
+      });
+
+      closeLogBtn.addEventListener('click', () => {
+        activityDrawer.classList.add('hidden');
+      });
+
+      closeCardBtn.addEventListener('click', () => {
+        selectedAgentId = null;
+        agentCard.classList.add('hidden');
+      });
+
+      sendMeetingBtn.addEventListener('click', () => {
+        const agent = agents.find((a) => a.id === selectedAgentId);
+        if (!agent) return;
+        const target = agent.id === 'arxitektor' ? 'meetingBoard' : 'meetingSeatLeft';
+        sendAgentTo(agent, target, "Yig'ilishda", "Tezkor yig'ilishda ishtirok etmoqda.", '📊', 8);
+      });
+
+      sendDeskBtn.addEventListener('click', () => {
+        const agent = agents.find((a) => a.id === selectedAgentId);
+        if (!agent) return;
+        sendAgentTo(agent, agent.homeNode, 'Ishlamoqda', 'O\'z ish stolida asosiy vazifani bajarmoqda.', '💻', 8);
+      });
+
+      sendLoungeBtn.addEventListener('click', () => {
+        const agent = agents.find((a) => a.id === selectedAgentId);
+        if (!agent) return;
+        const target = Math.random() > 0.5 ? 'orangeCouchTop' : 'pantry';
+        sendAgentTo(agent, target, 'Dam olmoqda', 'Dam olish zonasida tanaffus qilmoqda.', '☕', 7);
+      });
+
+      // Canvas Hit Testing (Click / Tap on Agents)
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const worldX = (px - viewOffsetX) / viewScale;
+        const worldY = (py - viewOffsetY) / viewScale;
+
+        let clicked = null;
+        for (let i = agents.length - 1; i >= 0; i--) {
+          const a = agents[i];
+          const dx = worldX - a.x;
+          const dy = worldY - (a.y - 14);
+          if (Math.hypot(dx, dy) <= 34) {
+            clicked = a;
+            break;
+          }
+        }
+
+        if (clicked) {
+          selectedAgentId = clicked.id;
+          updateAgentCard(clicked);
+        } else {
+          selectedAgentId = null;
+          agentCard.classList.add('hidden');
+        }
+      });
+
+      // Resize Canvas Responsively with DPR
+      function resizeCanvas() {
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const pad = 12;
+        const availW = rect.width - pad * 2;
+        const availH = rect.height - pad * 2;
+        viewScale = Math.min(availW / WORLD_W, availH / WORLD_H);
+        viewOffsetX = (rect.width - WORLD_W * viewScale) / 2;
+        viewOffsetY = (rect.height - WORLD_H * viewScale) / 2;
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // ============================================================
+      // PROCEDURAL 2.5D DRAWING HELPERS
+      // ============================================================
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      }
+
+      function drawWoodFloor(x, y, w, h) {
+        ctx.fillStyle = '#c89a6b';
+        ctx.fillRect(x, y, w, h);
+
+        const plankH = 22;
+        for (let py = y; py < y + h; py += plankH) {
+          const shade = ((py / plankH) % 2 === 0) ? '#c29263' : '#cf9f70';
+          ctx.fillStyle = shade;
+          ctx.fillRect(x, py, w, Math.min(plankH, y + h - py));
+
+          ctx.strokeStyle = 'rgba(110, 72, 38, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, py);
+          ctx.lineTo(x + w, py);
+          ctx.stroke();
+
+          // vertical plank joints
+          const offset = ((py / plankH) % 3) * 55;
+          for (let px = x + offset; px < x + w; px += 140) {
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px, Math.min(py + plankH, y + h));
+            ctx.stroke();
+          }
+        }
+      }
+
+      function drawCheckeredFloor(x, y, w, h) {
+        const size = 32;
+        for (let cy = y; cy < y + h; cy += size) {
+          for (let cx = x; cx < x + w; cx += size) {
+            const isAlt = ((Math.floor((cx - x) / size) + Math.floor((cy - y) / size)) % 2 === 0);
+            ctx.fillStyle = isAlt ? '#f1ebe0' : '#dfd5c3';
+            ctx.fillRect(cx, cy, Math.min(size, x + w - cx), Math.min(size, y + h - cy));
+          }
+        }
+      }
+
+      function drawCarpet(x, y, w, h) {
+        // subtle shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        roundRect(x + 3, y + 5, w, h, 10);
+        ctx.fill();
+
+        // sage-green carpet
+        ctx.fillStyle = '#6da38c';
+        roundRect(x, y, w, h, 10);
+        ctx.fill();
+
+        ctx.strokeStyle = '#568c76';
+        ctx.lineWidth = 4;
+        roundRect(x + 4, y + 4, w - 8, h - 8, 8);
+        ctx.stroke();
+      }
+
+      function drawPlant(x, y, scale = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        // soft shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath();
+        ctx.ellipse(4, 14, 18, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // terracotta pot
+        ctx.fillStyle = '#9a5b3c';
+        roundRect(-12, -2, 24, 18, 5);
+        ctx.fill();
+        ctx.fillStyle = '#b46f4c';
+        roundRect(-14, -6, 28, 7, 3);
+        ctx.fill();
+
+        // leafy crown
+        const leaves = [
+          { dx: -11, dy: -13, rx: 11, ry: 7, rot: -0.5, c: '#2e7d32' },
+          { dx: 11, dy: -13, rx: 11, ry: 7, rot: 0.5, c: '#2e7d32' },
+          { dx: 0, dy: -20, rx: 10, ry: 8, rot: 0, c: '#43a047' },
+          { dx: -7, dy: -18, rx: 8, ry: 6, rot: -0.3, c: '#4caf50' },
+          { dx: 7, dy: -18, rx: 8, ry: 6, rot: 0.3, c: '#66bb6a' }
+        ];
+        leaves.forEach((l) => {
+          ctx.save();
+          ctx.translate(l.dx, l.dy);
+          ctx.rotate(l.rot);
+          ctx.fillStyle = l.c;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, l.rx, l.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      function drawBookshelf(x, y, w, h) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        roundRect(x + 4, y + 6, w, h, 4);
+        ctx.fill();
+
+        ctx.fillStyle = '#6f4a2e';
+        roundRect(x, y, w, h, 4);
+        ctx.fill();
+
+        ctx.fillStyle = '#8b5e3c';
+        roundRect(x + 3, y + 3, w - 6, h - 10, 2);
+        ctx.fill();
+
+        // colorful books
+        const bookColors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899'];
+        let bx = x + 6;
+        let i = 0;
+        while (bx < x + w - 12) {
+          const bw = 6 + (i % 3) * 2;
+          ctx.fillStyle = bookColors[i % bookColors.length];
+          ctx.fillRect(bx, y + 6, bw, h - 16);
+          bx += bw + 2;
+          i++;
+        }
+        ctx.restore();
+      }
+
+      function drawWorkDesk(x, y, hasGlow = true) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Chair behind desk
+        ctx.fillStyle = 'rgba(0,0,0,0.15)';
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 16, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#475569';
+        roundRect(-14, -30, 28, 16, 6);
+        ctx.fill();
+        ctx.fillStyle = '#334155';
+        roundRect(-12, -36, 24, 9, 4);
+        ctx.fill();
+
+        // Desk shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        roundRect(-52, 6, 110, 48, 6);
+        ctx.fill();
+
+        // Desk front edge (2.5D extrusion)
+        ctx.fillStyle = '#7c4d2b';
+        roundRect(-56, 32, 112, 18, 4);
+        ctx.fill();
+
+        // Desk top surface
+        ctx.fillStyle = '#b47d4e';
+        roundRect(-56, -2, 112, 38, 5);
+        ctx.fill();
+        ctx.strokeStyle = '#8b5a33';
+        ctx.lineWidth = 2;
+        roundRect(-56, -2, 112, 38, 5);
+        ctx.stroke();
+
+        // Keyboard
+        ctx.fillStyle = '#e2e8f0';
+        roundRect(-22, 18, 34, 9, 2);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(-19, 20, 28, 2);
+        ctx.fillRect(-19, 23, 22, 2);
+
+        // Retro glowing desktop monitor
+        ctx.fillStyle = '#cbd5e1';
+        roundRect(-2, -16, 40, 26, 4);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        roundRect(12, 10, 12, 6, 2);
+        ctx.fill();
+        // screen glow
+        const pulse = hasGlow ? 0.8 + Math.sin(simTime * 3 + x) * 0.15 : 0.4;
+        ctx.fillStyle = `rgba(56, 189, 248, ${pulse})`;
+        roundRect(3, -12, 30, 18, 2);
+        ctx.fill();
+        // scanline accent
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fillRect(6, -8, 16, 2);
+        ctx.fillRect(6, -3, 22, 2);
+
+        // Coffee mug
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(-36, 12, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.arc(-36, 12, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Desk lamp
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(-42, 24, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(-42, 16, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawCouch(x, y, w, h, color, darkColor, orientation = 'h') {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.2)';
+        roundRect(5, 7, w, h, 10);
+        ctx.fill();
+
+        // base
+        ctx.fillStyle = darkColor;
+        roundRect(0, 0, w, h, 10);
+        ctx.fill();
+
+        // cushion top
+        ctx.fillStyle = color;
+        if (orientation === 'h') {
+          roundRect(6, 10, w - 12, h - 16, 7);
+          ctx.fill();
+          // cushion split
+          ctx.strokeStyle = darkColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(w / 2, 12);
+          ctx.lineTo(w / 2, h - 8);
+          ctx.stroke();
+        } else {
+          roundRect(10, 6, w - 16, h - 12, 7);
+          ctx.fill();
+          ctx.strokeStyle = darkColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(12, h / 2);
+          ctx.lineTo(w - 8, h / 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawOfficeBackground() {
+        // Outer dark background
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+        // Floor shadow under diorama
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        roundRect(28, 36, WORLD_W - 56, WORLD_H - 56, 14);
+        ctx.fill();
+
+        // 1. Left Wing: Warm wood plank floor
+        drawWoodFloor(30, 30, 590, 660);
+
+        // Upper & Lower sage-green workstation bays
+        drawCarpet(70, 120, 510, 175);
+        drawCarpet(70, 340, 510, 175);
+
+        // 2. Central Walkway: Light grey paved corridor
+        ctx.fillStyle = '#d8dce0';
+        ctx.fillRect(620, 30, 110, 660);
+        ctx.strokeStyle = 'rgba(100,116,139,0.22)';
+        ctx.lineWidth = 2;
+        for (let wy = 70; wy < 690; wy += 52) {
+          ctx.beginPath();
+          ctx.moveTo(620, wy);
+          ctx.lineTo(730, wy);
+          ctx.stroke();
+        }
+
+        // 3. Upper Right Wing: Meeting Room
+        ctx.fillStyle = '#e5e7eb';
+        ctx.fillRect(730, 30, 440, 330);
+        drawCarpet(775, 135, 345, 195);
+
+        // 4. Lower Right Wing: Breakout / Lounge & Pantry
+        drawCheckeredFloor(730, 360, 440, 330);
+
+        // Subtle warm rug under orange couches
+        ctx.fillStyle = 'rgba(194, 120, 80, 0.25)';
+        roundRect(780, 445, 225, 185, 14);
+        ctx.fill();
+
+        // Outer Diorama Walls
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 10;
+        roundRect(30, 30, 1140, 660, 10);
+        ctx.stroke();
+
+        // Internal partition walls with doorways
+        ctx.fillStyle = '#7ea696';
+        // Divider between Meeting Room & Lounge
+        roundRect(730, 352, 440, 14, 4);
+        ctx.fill();
+        // Vertical wall left of Meeting Room with doorway gap
+        roundRect(722, 30, 14, 190, 4);
+        ctx.fill();
+        roundRect(722, 315, 14, 125, 4);
+        ctx.fill();
+        roundRect(722, 540, 14, 150, 4);
+        ctx.fill();
+
+        // Whiteboard in Meeting Room
+        ctx.fillStyle = '#f8fafc';
+        roundRect(855, 42, 150, 56, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 4;
+        roundRect(855, 42, 150, 56, 6);
+        ctx.stroke();
+        // Small animated bar chart on whiteboard
+        const bars = [
+          { h: 24, c: '#3b82f6' },
+          { h: 36, c: '#10b981' },
+          { h: 18, c: '#f59e0b' },
+          { h: 30, c: '#8b5cf6' }
+        ];
+        bars.forEach((b, i) => {
+          const anim = Math.sin(simTime * 2 + i) * 3;
+          ctx.fillStyle = b.c;
+          ctx.fillRect(880 + i * 26, 86 - (b.h + anim), 16, b.h + anim);
+        });
+
+        // Subtle animated dashed waypoint paths & glowing blue nodes
+        ctx.save();
+        ctx.setLineDash([7, 7]);
+        ctx.lineDashOffset = -dashOffset;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 3;
+        edges.forEach(([aKey, bKey]) => {
+          const a = nodes[aKey];
+          const b = nodes[bKey];
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Glowing blue junction nodes
+        ['walkUpper', 'walkMid', 'walkLower', 'upperAisle2', 'lowerAisle2', 'meetingCenter', 'loungeCenter'].forEach((k) => {
+          const n = nodes[k];
+          const glow = 0.5 + Math.sin(simTime * 4 + n.x * 0.01) * 0.25;
+          ctx.fillStyle = `rgba(56, 189, 248, ${glow * 0.35})`;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Furniture: Bookshelves on top left wall
+        drawBookshelf(110, 48, 110, 32);
+        drawBookshelf(285, 48, 110, 32);
+        drawBookshelf(460, 48, 110, 32);
+
+        // Work Desks (Upper Bay & Lower Bay)
+        drawWorkDesk(160, 210);
+        drawWorkDesk(340, 210);
+        drawWorkDesk(520, 210);
+
+        drawWorkDesk(160, 430);
+        drawWorkDesk(340, 430);
+        drawWorkDesk(520, 430);
+
+        // Bottom Left Cozy Green Couch & Coffee Table
+        drawCouch(175, 595, 150, 48, '#5ea88a', '#3d7a61', 'h');
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        roundRect(216, 548, 72, 34, 6);
+        ctx.fill();
+        ctx.fillStyle = '#8b5e3c';
+        roundRect(212, 544, 72, 34, 6);
+        ctx.fill();
+        // small open book on table
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(236, 552, 24, 16);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(247, 552, 2, 16);
+
+        // Meeting Room Table & 6 Chairs
+        // 6 Chairs
+        const chairPos = [
+          [880, 175], [935, 175], [990, 175],
+          [880, 275], [935, 275], [990, 275]
+        ];
+        chairPos.forEach(([cx, cy]) => {
+          ctx.fillStyle = '#475569';
+          roundRect(cx - 14, cy - 10, 28, 22, 6);
+          ctx.fill();
+        });
+        // Table shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        roundRect(854, 198, 178, 74, 10);
+        ctx.fill();
+        // Table surface
+        ctx.fillStyle = '#a46d40';
+        roundRect(848, 192, 178, 74, 10);
+        ctx.fill();
+        ctx.strokeStyle = '#754926';
+        ctx.lineWidth = 3;
+        roundRect(848, 192, 178, 74, 10);
+        ctx.stroke();
+        // Laptops / papers on conference table
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(878, 210, 26, 18);
+        ctx.fillRect(952, 224, 24, 16);
+        ctx.fillStyle = '#cbd5e1';
+        roundRect(916, 206, 26, 16, 2);
+        ctx.fill();
+
+        // Lower Right: Terracotta / Orange Couches & Coffee Table
+        drawCouch(830, 452, 130, 42, '#ea7347', '#b84c27', 'h');
+        drawCouch(830, 588, 130, 42, '#ea7347', '#b84c27', 'h');
+        drawCouch(780, 502, 42, 78, '#ea7347', '#b84c27', 'v');
+        // Coffee table
+        ctx.fillStyle = 'rgba(0,0,0,0.2)';
+        roundRect(862, 520, 68, 42, 8);
+        ctx.fill();
+        ctx.fillStyle = '#9c6644';
+        roundRect(858, 516, 68, 42, 8);
+        ctx.fill();
+
+        // Water Cooler
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        roundRect(1002, 388, 30, 42, 6);
+        ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        roundRect(998, 396, 28, 30, 4);
+        ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(1012, 394, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Coffee Counter / Pantry
+        ctx.fillStyle = 'rgba(0,0,0,0.2)';
+        roundRect(1062, 384, 92, 130, 8);
+        ctx.fill();
+        ctx.fillStyle = '#7c4d2b';
+        roundRect(1058, 380, 92, 130, 8);
+        ctx.fill();
+        ctx.fillStyle = '#f1f5f9';
+        roundRect(1064, 386, 80, 118, 5);
+        ctx.fill();
+        // Coffee machine
+        ctx.fillStyle = '#1e293b';
+        roundRect(1096, 405, 34, 28, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(1106, 415, 3, 0, Math.PI * 2);
+        ctx.fill();
+        // Fruit bowl / cups
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(1098, 468, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(1093, 464, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(1103, 471, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Potted Leafy Plants around the office
+        drawPlant(70, 88, 1.0);
+        drawPlant(585, 88, 0.95);
+        drawPlant(585, 315, 1.1);
+        drawPlant(585, 535, 1.05);
+        drawPlant(75, 620, 1.0);
+        drawPlant(430, 625, 0.9);
+        drawPlant(1125, 95, 1.0);
+        drawPlant(1120, 635, 1.05);
+      }
+
+      // Draw a cute 2.5D robot agent with hat, name tag, and status bubble
+      function drawAgent(agent) {
+        const isWalking = agent.path.length > 0;
+        const bob = isWalking ? Math.abs(Math.sin(agent.bobPhase)) * 6 : Math.sin(simTime * 2.4 + agent.bobPhase) * 2;
+        const isSelected = agent.id === selectedAgentId;
+
+        ctx.save();
+        ctx.translate(agent.x, agent.y);
+
+        // Selection ring
+        if (isSelected) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(0, 6, 26, 13, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 18 - bob * 0.4, 9 - bob * 0.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Body lift for bobbing
+        ctx.translate(0, -bob);
+
+        // Legs (simple swaying feet when walking)
+        const legSwing = isWalking ? Math.sin(agent.bobPhase) * 4 : 0;
+        ctx.fillStyle = '#334155';
+        roundRect(-9, -4 + legSwing, 7, 9, 3);
+        ctx.fill();
+        roundRect(2, -4 - legSwing, 7, 9, 3);
+        ctx.fill();
+
+        // Torso
+        ctx.fillStyle = agent.bodyColor;
+        roundRect(-14, -26, 28, 24, 9);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+        ctx.lineWidth = 2;
+        roundRect(-14, -26, 28, 24, 9);
+        ctx.stroke();
+
+        // Robot visor / face
+        ctx.fillStyle = '#0f172a';
+        roundRect(-10, -21, 20, 10, 4);
+        ctx.fill();
+        // Glowing eyes
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(-4.5, -16, 2.5, 0, Math.PI * 2);
+        ctx.arc(4.5, -16, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hat based on role
+        if (agent.hat === 'explorer') {
+          // Brown detective/explorer hat
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.ellipse(0, -27, 19, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#92400e';
+          roundRect(-10, -37, 20, 12, 5);
+          ctx.fill();
+        } else if (agent.hat === 'wizard') {
+          // Blue wizard hat
+          ctx.fillStyle = '#1d4ed8';
+          ctx.beginPath();
+          ctx.ellipse(0, -27, 18, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#2563eb';
+          ctx.beginPath();
+          ctx.moveTo(-11, -27);
+          ctx.lineTo(0, -49);
+          ctx.lineTo(11, -27);
+          ctx.closePath();
+          ctx.fill();
+          // yellow star
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(0, -34, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (agent.hat === 'chef') {
+          // White baker/chef hat
+          ctx.fillStyle = '#f8fafc';
+          roundRect(-11, -33, 22, 8, 3);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(-7, -37, 7, 0, Math.PI * 2);
+          ctx.arc(0, -40, 8, 0, Math.PI * 2);
+          ctx.arc(7, -37, 7, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (agent.hat === 'cap') {
+          // Green cap
+          ctx.fillStyle = '#047857';
+          roundRect(-12, -35, 24, 10, 6);
+          ctx.fill();
+          ctx.fillStyle = '#065f46';
+          roundRect(-12, -29, 18, 4, 2);
+          ctx.fill();
+        } else if (agent.hat === 'hardhat') {
+          // Yellow hard hat
+          ctx.fillStyle = '#eab308';
+          ctx.beginPath();
+          ctx.arc(0, -27, 13, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#ca8a04';
+          roundRect(-16, -28, 32, 4, 2);
+          ctx.fill();
+        }
+
+        // Floating name tag
+        ctx.font = '700 11px Inter, sans-serif';
+        const textW = ctx.measureText(agent.name).width;
+        const tagW = textW + 14;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        roundRect(-tagW / 2, -68, tagW, 18, 9);
+        ctx.fill();
+        ctx.strokeStyle = agent.bodyColor;
+        ctx.lineWidth = 1.5;
+        roundRect(-tagW / 2, -68, tagW, 18, 9);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(agent.name, 0, -59);
+
+        // Status emoji bubble
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.beginPath();
+        ctx.arc(22, -38, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '11px sans-serif';
+        ctx.fillText(agent.icon, 22, -37);
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // UPDATE & MAIN ANIMATION LOOP
+      // ============================================================
+      function updateAgents(dt) {
+        const moveSpeed = 105 * speeds[speedIndex];
+        agents.forEach((agent) => {
+          if (agent.path.length > 0) {
+            const nextKey = agent.path[0];
+            const target = nodes[nextKey];
+            const dx = target.x - agent.x;
+            const dy = target.y - agent.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < 4) {
+              agent.x = target.x;
+              agent.y = target.y;
+              agent.currentNode = nextKey;
+              agent.path.shift();
+
+              if (agent.path.length === 0 && agent.pendingArrival) {
+                agent.status = agent.pendingArrival.status;
+                agent.task = agent.pendingArrival.task;
+                agent.icon = agent.pendingArrival.icon;
+                agent.waitTimer = agent.pendingArrival.dur;
+                addLog(agent.name, agent.task, agent.bodyColor);
+                agent.pendingArrival = null;
+                if (selectedAgentId === agent.id) updateAgentCard(agent);
+              }
+            } else {
+              const step = Math.min(dist, moveSpeed * dt);
+              agent.x += (dx / dist) * step;
+              agent.y += (dy / dist) * step;
+              agent.bobPhase += dt * 11 * speeds[speedIndex];
+            }
+          } else {
+            agent.waitTimer -= dt * speeds[speedIndex];
+            if (agent.waitTimer <= 0) {
+              agent.routineIdx = (agent.routineIdx + 1) % agent.routine.length;
+              const nextStep = agent.routine[agent.routineIdx];
+              sendAgentTo(agent, nextStep.node, nextStep.status, nextStep.task, nextStep.icon, nextStep.dur);
+            }
+          }
+        });
+      }
+
+      function render() {
+        const rect = wrapper.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        ctx.save();
+        ctx.translate(viewOffsetX, viewOffsetY);
+        ctx.scale(viewScale, viewScale);
+
+        drawOfficeBackground();
+
+        // Depth-sort agents by Y coordinate for natural 2.5D overlap
+        const sortedAgents = [...agents].sort((a, b) => a.y - b.y);
+        sortedAgents.forEach(drawAgent);
+
+        ctx.restore();
+      }
+
+      function gameLoop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+        lastTimestamp = timestamp;
+
+        if (!isPaused) {
+          simTime += dt * speeds[speedIndex];
+          dashOffset += dt * 28 * speeds[speedIndex];
+          updateAgents(dt);
+        }
+
+        render();
+        requestAnimationFrame(gameLoop);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
 </body>
 </html>
